@@ -6,10 +6,7 @@ import productRoutes from "./routes/product.routes.js"
 const app = express();
 
 app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-  })
+  cors()
 );
 
 app.use(express.json());
