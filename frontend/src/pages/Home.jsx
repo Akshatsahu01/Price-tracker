@@ -26,12 +26,18 @@ function Home() {
       return;
     }
 
+    const normalizedUrl = /^https?:\/\//i.test(productUrl.trim())
+      ? productUrl.trim()
+      : `https://${productUrl.trim()}`;
+
     try {
       setLoading(true);
       setError("");
       setSuccessMessage("");
 
-      const data = await discoverProduct(productUrl.trim());
+      setProductUrl(normalizedUrl);
+
+      const data = await discoverProduct(normalizedUrl);
 
       setProduct(data.product);
       setPriceHistory(data.priceHistory);
@@ -87,7 +93,7 @@ function Home() {
 
         <form className="search-form" onSubmit={handleSearch}>
           <input
-            type="url"
+            type="text"
             value={productUrl}
             onChange={(event) => setProductUrl(event.target.value)}
             placeholder="Paste a product URL..."
