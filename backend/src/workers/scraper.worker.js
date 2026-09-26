@@ -1,17 +1,13 @@
 import { Worker } from "bullmq";
-import scrapeProduct from "../services/product-scraper.service";
+import scrapeProduct from "../services/product-scraper.service.js";
 
 const worker = new Worker(
   "product-scraper",
   async (job) => {
     console.log("Processing job:", job.id);
-    console.log("Job data:", job.data);
-    console.log("haKuna matata");
-
-    return {
-      success: true,
-      message: "Job processed successfully",
-    };
+    const result=await scrapeProduct(job.data);
+    console.log("Scraping result:", result);
+    return result ;
   },
   {
     connection: {

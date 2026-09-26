@@ -1,32 +1,17 @@
 import scrapeAmazonProduct from "./scrapers/amazon.scraper.js";
 
-const scrapeProduct = async (url) => {
-  const parsedUrl = new URL(url);
+const scrapeProduct = async ({ productUrl, store }) => {
+  console.log(`Scraping ${store}: ${productUrl}`);
 
-  const hostname = parsedUrl.hostname.toLowerCase();
+  switch (store.toLowerCase()) {
+    case "amazon":
+      return await scrapeAmazonProduct(productUrl);
 
-  if (
-    hostname === "amazon.in" ||
-    hostname === "www.amazon.in"
-  ) {
-    return scrapeAmazonProduct(url);
+    default:
+      throw new Error(
+        `Unsupported store: ${store}`
+      );
   }
-
-  throw new Error(
-    "Currently only Amazon India is supported."
-  );
 };
 
-// const scrapeProduct = async ({ productUrl, store }) => {
-//   console.log(`Scraping ${store}: ${productUrl}`);
-
-//   // Temporary fake result
-//   return {
-//     title: "Test Product",
-//     price: 49999,
-//     productUrl,
-//     store,
-//   };
-// };
-
-// export default scrapeProduct;
+export default scrapeProduct;
