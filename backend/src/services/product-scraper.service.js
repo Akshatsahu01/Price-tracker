@@ -17,4 +17,16 @@ const scrapeProduct = async (url) => {
   );
 };
 
-export default scrapeProduct;
+// const scrapeProduct = async ({ productUrl, store }) => {
+//   console.log(`Scraping ${store}: ${productUrl}`);
+
+//   // Temporary fake result
+//   return {
+//     title: "Test Product",
+//     price: 49999,
+//     productUrl,
+//     store,
+//   };
+// };
+
+// export default scrapeProduct;

@@ -1,3 +1,4 @@
+import redis from "./config/redis.js";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -15,3 +16,5 @@ const startServer = async () => {
 };
 
 startServer();
+
+
