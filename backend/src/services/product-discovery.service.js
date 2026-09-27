@@ -1,13 +1,17 @@
 import Product from "../models/Product.js";
 import PriceHistory from "../models/PriceHistory.js";
-import scrapeProduct from "./product-scraper.service.js";
+import createScrapingJob from "./scraper-job.service.js";
+
 
 const discoverProduct = async (url) => {
   const normalizedUrl = url.trim();
 
   // Find mock data for the submitted URL
-  const scraped_product = await scrapeProduct(
-  normalizedUrl
+  const scraped_product = await createScrapingJob({
+    productUrl: normalizedUrl,
+    store: "amazon",
+
+  }
 );
 
   // Search for the product in MongoDB
