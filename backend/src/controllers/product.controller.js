@@ -4,22 +4,25 @@ import discoverProduct from "../services/product-discovery.service.js";
 
 export const trackProduct = async (req, res) => {
   try {
-    const { title, url, imageUrl, storeName, currentPrice } = req.body;
+    const { productId } = req.body;
 
-    if (!url) {
+    if (!productId) {
       return res.status(400).json({
         success: false,
-        message: "Product URL is required",
+        message: "Product ID is required",
       });
     }
 
-    const normalizedUrl = url.trim();
+    const product = await Product.findById(productId);
 
-    let product = await Product.findOne({
-      url: normalizedUrl,
-    });
-    if (product){
-            const existingTracking = await TrackedProduct.findOne({
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+        const existingTracking = await TrackedProduct.findOne({
       user: req.user._id,
       product: product._id,
     });
@@ -28,19 +31,6 @@ export const trackProduct = async (req, res) => {
       return res.status(409).json({
         success: false,
         message: "You are already tracking this product",
-      });
-    }
-    }
-
-    if (!product) {
-      product = await Product.create({
-        title: title || "Untitled Product",
-        url: normalizedUrl,
-        imageUrl: imageUrl || null,
-        storeName: storeName || null,
-        currentPrice: currentPrice ?? null,
-        previousPrice: currentPrice ?? null,
-        lastCheckedAt: currentPrice ? new Date() : null,
       });
     }
 
@@ -65,6 +55,7 @@ export const trackProduct = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to start tracking this product",
+      message: error.message,
     });
   }
 };
@@ -139,7 +130,7 @@ export const discoverProductController = async (req, res) => {
   } catch (error) {
     console.error("Product discovery error:", error);
 
-    return res.status(404).json({
+    return res.status(500).json({
       success: false,
       message: error.message || "Unable to discover product",
     });

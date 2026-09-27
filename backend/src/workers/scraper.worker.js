@@ -13,6 +13,7 @@ const worker = new Worker(
     connection: {
       host: "localhost",
       port: 6379,
+      concurrency: 4,
     },
   }
 );

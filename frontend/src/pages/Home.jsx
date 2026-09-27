@@ -38,7 +38,7 @@ function Home() {
       setProductUrl(normalizedUrl);
 
       const data = await discoverProduct(normalizedUrl);
-
+      console.log(data)
       setProduct(data.product);
       setPriceHistory(data.priceHistory);
     } catch (error) {
@@ -68,7 +68,7 @@ function Home() {
       setError("");
       setSuccessMessage("");
 
-      const data = await trackProduct(product.url, token);
+      const data = await trackProduct(product._id, token);
 
       setSuccessMessage(
         data.message || "Product started tracking successfully."
