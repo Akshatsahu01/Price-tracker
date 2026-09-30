@@ -1,28 +1,59 @@
 import Product from "../models/Product.js";
 import TrackedProduct from "../models/TrackedProduct.js";
+import PriceHistory from "../models/PriceHistory.js";
 import discoverProduct from "../services/product-discovery.service.js";
+import {
+  createDiscoveryToken,verifyDiscoveryToken
+} from "../utils/discovery-token.js";
 
 export const trackProduct = async (req, res) => {
   try {
-    const { productId } = req.body;
-
-    if (!productId) {
+      const { trackToken } = req.body;
+          if (!trackToken) {
       return res.status(400).json({
         success: false,
-        message: "Product ID is required",
+        message: "Track token is required",
       });
     }
 
-    const product = await Product.findById(productId);
+    let decoded;
+
+  try {  
+    decoded = verifyDiscoveryToken(trackToken);
+    } catch(error) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired track token",
+        mainmessage:error.message
+      });
+    }
+    const scrapedProduct = decoded.product;
+
+
+
+
+    const normalizedUrl = scrapedProduct.url.trim();
+    let product = await Product.findOne({
+      url: normalizedUrl,
+    });
+  
 
     if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found",
+      product = await Product.create({
+        url: scrapedProduct.url,
+        title: scrapedProduct.title,
+        imageUrl: scrapedProduct.imageUrl,
+        storeName: scrapedProduct.storeName,
+        currentPrice: scrapedProduct.currentPrice,
+        previousPrice: null,
+        lastCheckedAt: new Date(),
       });
     }
 
-        const existingTracking = await TrackedProduct.findOne({
+
+ 
+
+    const existingTracking = await TrackedProduct.findOne({
       user: req.user._id,
       product: product._id,
     });
@@ -33,8 +64,6 @@ export const trackProduct = async (req, res) => {
         message: "You are already tracking this product",
       });
     }
-
-
 
     const trackedProduct = await TrackedProduct.create({
       user: req.user._id,
@@ -54,13 +83,10 @@ export const trackProduct = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Unable to start tracking this product",
-      message: error.message,
+      message: error.message || "Unable to start tracking this product",
     });
   }
 };
-
-
 
 export const getTrackedProducts = async (req, res) => {
   try {
@@ -70,10 +96,26 @@ export const getTrackedProducts = async (req, res) => {
       .populate("product")
       .sort({ createdAt: -1 });
 
+    const productsWithHistory = await Promise.all(
+      trackedProducts.map(async (trackedProduct) => {
+        const priceHistory = await PriceHistory.find({
+          product: trackedProduct.product._id,
+        }).sort({
+          recordedAt: 1,
+        });
+
+        return {
+          trackingId: trackedProduct._id,
+          product: trackedProduct.product,
+          priceHistory,
+        };
+      }),
+    );
+
     return res.status(200).json({
       success: true,
-      count: trackedProducts.length,
-      products: trackedProducts,
+      count: productsWithHistory.length,
+      products: productsWithHistory,
     });
   } catch (error) {
     console.error("Get tracked products error:", error);
@@ -84,9 +126,6 @@ export const getTrackedProducts = async (req, res) => {
     });
   }
 };
-
-
-
 
 export const discoverProductController = async (req, res) => {
   try {
@@ -119,13 +158,14 @@ export const discoverProductController = async (req, res) => {
       });
     }
 
-    const result = await discoverProduct(normalizedUrl);
+    const product = await discoverProduct(normalizedUrl);
+     const trackToken = createDiscoveryToken(product);
 
     return res.status(200).json({
       success: true,
       message: "Product discovered successfully",
-      product: result.product,
-      priceHistory: result.priceHistory,
+      product,
+      trackToken,
     });
   } catch (error) {
     console.error("Product discovery error:", error);
@@ -136,4 +176,3 @@ export const discoverProductController = async (req, res) => {
     });
   }
 };
-
