@@ -20,18 +20,49 @@ function Home() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const checkUrl=(variable)=>{
+    const url = new URL(variable);
+    const hostname = url.hostname.toLowerCase();
+      if (
+    hostname === "amazon.in" ||
+    hostname.endsWith(".amazon.in")
+   
+) {
+     return true;
+} else if (
+    hostname === "flipkart.com" ||
+    hostname.endsWith(".flipkart.com")
+) {
+    return true;
+} else if (
+    hostname === "myntra.com" ||
+    hostname.endsWith(".myntra.com")
+) {
+    return true;
+} else {
+    return false;
+}
+  }
+
   const handleSearch = async (event) => {
     event.preventDefault();
-
+    
     if (!productUrl.trim()) {
       setError("Please enter a product URL");
       return;
     }
-
+    
+    
+    
     const normalizedUrl = /^https?:\/\//i.test(productUrl.trim())
-      ? productUrl.trim()
-      : `https://${productUrl.trim()}`;
-
+    ? productUrl.trim()
+    : `https://${productUrl.trim()}`;
+    
+    const validurl=checkUrl(normalizedUrl);
+    if(!validurl){
+      setError("Please enter a valid Amazon, Flipkart, or Myntra product URL.");
+      return
+    }
     try {
       setLoading(true);
       setError("");

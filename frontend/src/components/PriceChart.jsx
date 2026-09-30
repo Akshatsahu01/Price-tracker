@@ -30,10 +30,10 @@ function PriceChart({ history }) {
   }));
 
 
-  if (data.length < 2) {
+  if (data.length === 0) {
     return (
       <p className="chart-message">
-        Not enough price history to show a chart.
+        Price history will appear after the first price check.
       </p>
     );
   }
@@ -44,7 +44,7 @@ function PriceChart({ history }) {
 
       <ResponsiveContainer width="100%" height={250}>
 
-        <LineChart data={data}>
+        <LineChart data={data} margin={{ top: 8, right: 12, left: 12, bottom: 8 }}>
 
           <CartesianGrid strokeDasharray="3 3" />
 
