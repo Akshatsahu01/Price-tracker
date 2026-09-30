@@ -47,5 +47,32 @@
 .auth-footer { margin: 12px 0 0; color: #71809a; font-size: 14px; text-align: center; }
 .auth-footer a { color: #3156cf; font-weight: 700; }
 .auth-card .message { margin: 0 0 7px; }
+.tracked-page { max-width: 1120px; margin: 0 auto; padding: 58px 24px 90px; }
+.tracked-header { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1px solid #dfe5f1; }
+.tracked-header h1 { margin: 0; color: #15234a; font-size: clamp(34px, 5vw, 52px); line-height: 1.05; letter-spacing: -.055em; }
+.tracked-header p:not(.eyebrow) { margin: 14px 0 0; color: #64718a; font-size: 17px; }
+.secondary-button { border: 1px solid #cbd6ef; border-radius: 9px; padding: 11px 16px; color: #3156cf; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.secondary-button:hover { border-color: #3156cf; background: #f1f4ff; }
+.page-status { color: #64718a; }
+.empty-state { padding: 64px 24px; border: 1px dashed #cbd6ef; border-radius: 18px; background: #fff; text-align: center; }
+.empty-state h2 { margin: 0 0 10px; color: #17254b; }
+.empty-state p { margin: 0 0 24px; color: #71809a; }
+.tracked-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tracked-card { min-width: 0; padding: 22px; border: 1px solid #e3e8f3; border-radius: 18px; background: #fff; box-shadow: 0 8px 28px rgba(30, 55, 108, .05); }
+.tracked-card-topline, .history-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.history-count { color: #7a879b; font-size: 12px; }
+.tracked-product-summary { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.tracked-image-container { display: grid; height: 120px; place-items: center; border-radius: 12px; background: #f7f9fd; color: #8b97aa; font-size: 12px; }
+.tracked-image { max-width: 88%; max-height: 88%; object-fit: contain; }
+.tracked-product-summary h2 { display: -webkit-box; margin: 0 0 12px; overflow: hidden; color: #17254b; font-size: 17px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.tracked-price { margin: 0 0 5px; color: #17254b; font-size: 25px; font-weight: 800; }
+.tracked-previous-price { margin: 0; color: #71809a; font-size: 13px; }
+.history-panel { margin-top: 22px; padding-top: 17px; border-top: 1px solid #eef1f7; }
+.history-heading h3 { margin: 0; color: #17254b; font-size: 15px; }
+.price-down, .price-up { font-size: 13px; font-weight: 700; }
+.price-down { color: #16804e; }
+.price-up { color: #b14646; }
+.tracked-history-list { max-height: none; }
 @media (max-width: 760px) { .main-content { padding-top: 30px; } .product-section { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .navbar { flex-wrap: wrap; min-height: auto; gap: 12px; padding: 16px 20px; } .nav-links { width: 100%; justify-content: space-between; gap: 12px; font-size: 14px; } .welcome-text { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .main-content { padding: 20px 16px 50px; } .hero-section { padding: 30px 22px; border-radius: 20px; } .hero-description { font-size: 16px; } .search-form { flex-direction: column; } .search-form button { width: 100%; } .product-card { flex-direction: column; } .product-image-container { flex-basis: auto; width: 100%; } .auth-page { padding: 30px 16px; } .auth-card { padding: 28px 22px; } }
+@media (max-width: 760px) { .tracked-grid { grid-template-columns: 1fr; } .tracked-header { align-items: start; flex-direction: column; } }
+@media (max-width: 520px) { .navbar { flex-wrap: wrap; min-height: auto; gap: 12px; padding: 16px 20px; } .nav-links { width: 100%; justify-content: space-between; gap: 12px; font-size: 14px; } .welcome-text { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .main-content { padding: 20px 16px 50px; } .hero-section { padding: 30px 22px; border-radius: 20px; } .hero-description { font-size: 16px; } .search-form { flex-direction: column; } .search-form button { width: 100%; } .product-card { flex-direction: column; } .product-image-container { flex-basis: auto; width: 100%; } .auth-page { padding: 30px 16px; } .auth-card { padding: 28px 22px; } .tracked-page { padding: 32px 16px 55px; } .tracked-product-summary { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; } .tracked-image-container { height: 96px; } }

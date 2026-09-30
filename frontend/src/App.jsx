@@ -7,6 +7,7 @@ import { AuthProvider } from "./context/AuthContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import TrackedProducts from "./pages/TrackedProducts";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/tracked-products" element={<TrackedProducts />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

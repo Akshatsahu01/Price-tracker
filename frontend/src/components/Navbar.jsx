@@ -21,6 +21,7 @@ function Navbar() {
 
         {user ? (
           <>
+            <Link to="/tracked-products">Tracked products</Link>
             <span className="welcome-text">
               Hi, {user.name}
             </span>
