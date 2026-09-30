@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   discoverProduct,
   trackProduct,
-} from "../services/productApi";
+} from "../services/productApi.js";
 import { useAuth } from "../context/AuthContext";
 
 function Home() {
@@ -11,6 +11,8 @@ function Home() {
   const [productUrl, setProductUrl] = useState("");
   const [product, setProduct] = useState(null);
   const [priceHistory, setPriceHistory] = useState([]);
+
+  const [trackToken, setTrackToken] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [tracking, setTracking] = useState(false);
@@ -38,9 +40,10 @@ function Home() {
       setProductUrl(normalizedUrl);
 
       const data = await discoverProduct(normalizedUrl);
-
+      console.log(data)
       setProduct(data.product);
-      setPriceHistory(data.priceHistory);
+      setTrackToken(data.trackToken);
+      setPriceHistory([]);
     } catch (error) {
       setProduct(null);
       setPriceHistory([]);
@@ -68,7 +71,7 @@ function Home() {
       setError("");
       setSuccessMessage("");
 
-      const data = await trackProduct(product.url, token);
+      const data = await trackProduct(trackToken, token);
 
       setSuccessMessage(
         data.message || "Product started tracking successfully."

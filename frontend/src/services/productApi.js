@@ -10,8 +10,9 @@ export const discoverProduct = async (url) => {
       url,
     }),
   });
-
+  
   const data = await response.json();
+  console.log(data)
 
   if (!response.ok) {
     throw new Error(data.message || "Unable to discover product");
@@ -20,7 +21,7 @@ export const discoverProduct = async (url) => {
   return data;
 };
 
-export const trackProduct = async (url, token) => {
+export const trackProduct = async (trackToken, token) => {
   const response = await fetch(`${API_BASE_URL}/products/track`, {
     method: "POST",
     headers: {
@@ -28,14 +29,31 @@ export const trackProduct = async (url, token) => {
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      url,
+      trackToken,
     }),
   });
 
+  
   const data = await response.json();
-
   if (!response.ok) {
     throw new Error(data.message || "Unable to track product");
+  }
+
+  return data;
+};
+
+export const getTrackedProducts = async (token) => {
+  const response = await fetch(`${API_BASE_URL}/products`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Unable to fetch tracked products");
   }
 
   return data;
