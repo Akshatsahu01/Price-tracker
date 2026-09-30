@@ -3,13 +3,14 @@ import TrackedProduct from "../models/TrackedProduct.js";
 import PriceHistory from "../models/PriceHistory.js";
 import discoverProduct from "../services/product-discovery.service.js";
 import {
-  createDiscoveryToken,verifyDiscoveryToken
+  createDiscoveryToken,
+  verifyDiscoveryToken,
 } from "../utils/discovery-token.js";
 
 export const trackProduct = async (req, res) => {
   try {
-      const { trackToken } = req.body;
-          if (!trackToken) {
+    const { trackToken } = req.body;
+    if (!trackToken) {
       return res.status(400).json({
         success: false,
         message: "Track token is required",
@@ -18,25 +19,21 @@ export const trackProduct = async (req, res) => {
 
     let decoded;
 
-  try {  
-    decoded = verifyDiscoveryToken(trackToken);
-    } catch(error) {
+    try {
+      decoded = verifyDiscoveryToken(trackToken);
+    } catch (error) {
       return res.status(400).json({
         success: false,
         message: "Invalid or expired track token",
-        mainmessage:error.message
+        mainmessage: error.message,
       });
     }
     const scrapedProduct = decoded.product;
-
-
-
 
     const normalizedUrl = scrapedProduct.url.trim();
     let product = await Product.findOne({
       url: normalizedUrl,
     });
-  
 
     if (!product) {
       product = await Product.create({
@@ -49,9 +46,6 @@ export const trackProduct = async (req, res) => {
         lastCheckedAt: new Date(),
       });
     }
-
-
- 
 
     const existingTracking = await TrackedProduct.findOne({
       user: req.user._id,
@@ -69,6 +63,18 @@ export const trackProduct = async (req, res) => {
       user: req.user._id,
       product: product._id,
     });
+
+    const existingPriceHistory = await PriceHistory.findOne({
+      product: product._id,
+    });
+
+    if (!existingPriceHistory) {
+      await PriceHistory.create({
+        product: product._id,
+        price: product.currentPrice,
+        recordedAt: new Date(),
+      });
+    }
 
     return res.status(201).json({
       success: true,
@@ -158,8 +164,25 @@ export const discoverProductController = async (req, res) => {
       });
     }
 
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isSupportedHost =
+      hostname === "amazon.in" ||
+      hostname.endsWith(".amazon.in") ||
+      hostname === "flipkart.com" ||
+      hostname.endsWith(".flipkart.com") ||
+      hostname === "myntra.com" ||
+      hostname.endsWith(".myntra.com");
+
+    if (!isSupportedHost) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Please enter a valid Amazon, Flipkart, or Myntra product URL.",
+      });
+    }
+
     const product = await discoverProduct(normalizedUrl);
-     const trackToken = createDiscoveryToken(product);
+    const trackToken = createDiscoveryToken(product);
 
     return res.status(200).json({
       success: true,
