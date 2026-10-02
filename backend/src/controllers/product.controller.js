@@ -25,7 +25,6 @@ export const trackProduct = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid or expired track token",
-        mainmessage: error.message,
       });
     }
     const scrapedProduct = decoded.product;
@@ -87,9 +86,18 @@ export const trackProduct = async (req, res) => {
   } catch (error) {
     console.error("Track product error:", error);
 
-    return res.status(500).json({
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product tracking data",
+      });
+    }
+
+    console.log(error.message)
+    return res.status(500).json(
+      {
       success: false,
-      message: error.message || "Unable to start tracking this product",
+      message: "Unable to start tracking this product",
     });
   }
 };

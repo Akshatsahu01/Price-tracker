@@ -6,9 +6,6 @@ const createDiscoveryToken = (product) => {
       product,
     },
     process.env.DISCOVERY_TOKEN_SECRET,
-    {
-      expiresIn: "10m",
-    }
   );
 };
 
