@@ -21,7 +21,7 @@ export const discoverProduct = async (url) => {
   return data;
 };
 
-export const trackProduct = async (trackToken, token) => {
+export const trackProduct = async (trackToken, token,targetPrice) => {
   const response = await fetch(`${API_BASE_URL}/products/track`, {
     method: "POST",
     headers: {
@@ -30,6 +30,7 @@ export const trackProduct = async (trackToken, token) => {
     },
     body: JSON.stringify({
       trackToken,
+      targetPrice:Number(targetPrice)
     }),
   });
 

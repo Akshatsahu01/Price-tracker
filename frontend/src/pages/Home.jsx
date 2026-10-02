@@ -20,6 +20,8 @@ function Home() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const [targetPrice, setTargetPrice] = useState(0);
+
   const checkUrl=(variable)=>{
     const url = new URL(variable);
     const hostname = url.hostname.toLowerCase();
@@ -84,35 +86,44 @@ function Home() {
     }
   };
 
-  const handleTrackProduct = async () => {
-    if (!user) {
-      setError("Please log in before tracking a product.");
-      return;
-    }
+const handleTrackProduct = async () => {
+  if (!user) {
+    setError("Please log in before tracking a product.");
+    return;
+  }
 
-    const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
-    if (!token) {
-      setError("Authentication token is missing.");
-      return;
-    }
+  if (!token) {
+    setError("Authentication token is missing.");
+    return;
+  }
 
-    try {
-      setTracking(true);
-      setError("");
-      setSuccessMessage("");
+  if (!targetPrice || targetPrice <= 0) {
+    setError("Please select a valid target price.");
+    return;
+  }
 
-      const data = await trackProduct(trackToken, token);
+  try {
+    setTracking(true);
+    setError("");
+    setSuccessMessage("");
 
-      setSuccessMessage(
-        data.message || "Product started tracking successfully."
-      );
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setTracking(false);
-    }
-  };
+    const data = await trackProduct(
+      trackToken,
+      token,
+      targetPrice
+    );
+
+    setSuccessMessage(
+      data.message || "Product started tracking successfully."
+    );
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setTracking(false);
+  }
+};
 
   return (
     <main className="main-content">
@@ -170,13 +181,37 @@ function Home() {
                 ₹{product.currentPrice?.toLocaleString("en-IN")}
               </p>
 
-              {product.previousPrice !== null && (
-                <p className="previous-price">
-                  Previous price: ₹
-                  {product.previousPrice?.toLocaleString("en-IN")}
-                </p>
-              )}
+              <div className="target-price-section">
+  <div className="target-price-header">
+    <span>Set target price</span>
+    <strong>
+      ₹{targetPrice.toLocaleString("en-IN")}
+    </strong>
+  </div>
 
+  <input
+    type="range"
+    min={1}
+    max={product.currentPrice}
+    value={targetPrice}
+    onChange={(event) =>
+      setTargetPrice(Number(event.target.value))
+    }
+    className="target-price-slider"
+  />
+
+  <div className="target-price-range">
+    <span>₹1</span>
+    <span>
+      ₹{product.currentPrice.toLocaleString("en-IN")}
+    </span>
+  </div>
+
+  <p className="target-price-description">
+    We'll notify you when the price reaches ₹
+    {targetPrice.toLocaleString("en-IN")} or lower.
+  </p>
+</div>
               <button
                 type="button"
                 className="track-button"

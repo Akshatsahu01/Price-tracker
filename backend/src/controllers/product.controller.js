@@ -9,13 +9,22 @@ import {
 
 export const trackProduct = async (req, res) => {
   try {
-    const { trackToken } = req.body;
+    const { trackToken,targetPrice } = req.body;
     if (!trackToken) {
       return res.status(400).json({
         success: false,
         message: "Track token is required",
       });
     }
+    if (
+  targetPrice === undefined ||
+  typeof targetPrice !== "number" ||
+  targetPrice <= 0
+) {
+  return res.status(400).json({
+    message: "A valid target price is required."
+  });
+}
 
     let decoded;
 
@@ -61,6 +70,7 @@ export const trackProduct = async (req, res) => {
     const trackedProduct = await TrackedProduct.create({
       user: req.user._id,
       product: product._id,
+      targetPrice:targetPrice
     });
 
     const existingPriceHistory = await PriceHistory.findOne({
