@@ -13,6 +13,21 @@ const trackedProductSchema = new mongoose.Schema(
       ref: "Product",
       required: true,
     },
+    targetPrice: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    alertSent: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

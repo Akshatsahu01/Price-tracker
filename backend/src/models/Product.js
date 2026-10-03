@@ -11,7 +11,11 @@ const productSchema = new mongoose.Schema(
     url: {
       type: String,
       required: true,
-      unique: true,
+      trim: true,
+    },
+    productId: {
+      type: String,
+      required: true,
       trim: true,
     },
 
@@ -48,7 +52,12 @@ const productSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
+);
+
+productSchema.index(
+  { storeName: 1, productId: 1 },
+  { unique: true }
 );
 
 const Product = mongoose.model("Product", productSchema);

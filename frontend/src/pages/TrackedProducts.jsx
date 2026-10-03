@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { getTrackedProducts } from "../services/productApi";
+import { getTrackedProducts, updateTargetPrice } from "../services/productApi";
 import { useAuth } from "../context/AuthContext";
 import PriceChart from "../components/PriceChart";
+
+import "./TrackedProducts.css";
 
 // Format price like ₹1,499
 const formatPrice = (price) => {
@@ -29,6 +31,10 @@ function TrackedProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [editingId, setEditingId] = useState(null);
+  const [editTargetPrice, setEditTargetPrice] = useState(0);
+  const [savingTarget, setSavingTarget] = useState(false);
 
   // Fetch tracked products
   useEffect(() => {
@@ -59,12 +65,71 @@ function TrackedProducts() {
     fetchProducts();
   }, [user, authLoading, navigate]);
 
-  // Authentication is still loading
+  const handleEditTarget = (item) => {
+    const currentPrice = Number(item.product.currentPrice);
+    const targetPrice = Number(item.targetPrice);
+
+    setEditingId(item.trackingId);
+
+    // Keep the slider inside its valid range.
+    if (currentPrice > 0) {
+      setEditTargetPrice(Math.min(Math.max(targetPrice, 1), currentPrice));
+    } else {
+      setEditTargetPrice(Math.max(targetPrice, 1));
+    }
+
+    setError("");
+  };
+
+  const handleSaveTarget = async (trackingId) => {
+    const newTargetPrice = Number(editTargetPrice);
+
+    if (!newTargetPrice || newTargetPrice <= 0) {
+      setError("Please select a valid target price.");
+      return;
+    }
+
+    try {
+      setSavingTarget(true);
+      setError("");
+
+      const token = localStorage.getItem("token");
+
+      await updateTargetPrice(trackingId, newTargetPrice, token);
+
+      // Update the product in local state.
+      setProducts((currentProducts) =>
+        currentProducts.map((item) =>
+          item.trackingId === trackingId
+            ? {
+                ...item,
+                targetPrice: newTargetPrice,
+              }
+            : item,
+        ),
+      );
+
+      setEditingId(null);
+      setEditTargetPrice(0);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setSavingTarget(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setEditTargetPrice(0);
+    setError("");
+  };
+
+  // Authentication is still loading.
   if (authLoading) {
     return <p>Loading...</p>;
   }
 
-  // User is not logged in
+  // User is not logged in.
   if (!user) {
     return null;
   }
@@ -124,6 +189,9 @@ function TrackedProducts() {
                 ? Math.abs(firstPrice - product.currentPrice)
                 : 0;
 
+            const currentPrice = Number(product.currentPrice);
+            const targetPrice = Number(item.targetPrice);
+
             return (
               <article className="tracked-card" key={item.trackingId}>
                 {/* Store */}
@@ -161,6 +229,81 @@ function TrackedProducts() {
                     </p>
                   </div>
                 </div>
+
+                {/* Target price */}
+                {editingId === item.trackingId ? (
+                  <div className="target-price-edit">
+                    <div className="target-price-edit-header">
+                      <div>
+                        <span className="target-price-label">Target Price</span>
+
+                        <p className="target-price-edit-help">
+                          Move the slider to choose your target.
+                        </p>
+                      </div>
+
+                      <strong className="edit-target-price-value">
+                        {formatPrice(editTargetPrice)}
+                      </strong>
+                    </div>
+
+                    <input
+                      type="range"
+                      min="1"
+                      max={currentPrice > 0 ? currentPrice : 1}
+                      value={editTargetPrice}
+                      onChange={(event) => {
+                        setEditTargetPrice(Number(event.target.value));
+                      }}
+                      className="edit-target-price-slider"
+                      disabled={currentPrice <= 0 || savingTarget}
+                    />
+
+                    <div className="edit-target-price-range">
+                      <span>₹1</span>
+
+                      <span>{formatPrice(currentPrice)}</span>
+                    </div>
+
+                    <div className="target-price-actions">
+                      <button
+                        type="button"
+                        className="cancel-target-button"
+                        onClick={handleCancelEdit}
+                        disabled={savingTarget}
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        type="button"
+                        className="save-target-button"
+                        onClick={() => handleSaveTarget(item.trackingId)}
+                        disabled={savingTarget || currentPrice <= 0}
+                      >
+                        {savingTarget ? "Saving..." : "Save"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="target-price-section">
+                    <div>
+                      <span className="target-price-label">Target Price</span>
+
+                      <strong className="target-price-value">
+                        {formatPrice(item.targetPrice)}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="edit-target-button"
+                      onClick={() => handleEditTarget(item)}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                )}
 
                 {/* Price history */}
                 <div className="history-panel">
