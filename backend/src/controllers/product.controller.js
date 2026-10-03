@@ -6,6 +6,7 @@ import {
   createDiscoveryToken,
   verifyDiscoveryToken,
 } from "../utils/discovery-token.js";
+import extractProductId from "../utils/extractProductId.js";
 
 export const trackProduct = async (req, res) => {
   try {
@@ -37,15 +38,21 @@ export const trackProduct = async (req, res) => {
       });
     }
     const scrapedProduct = decoded.product;
+     const productId = extractProductId(
+  scrapedProduct.url,
+  scrapedProduct.storeName
+);
 
-    const normalizedUrl = scrapedProduct.url.trim();
-    let product = await Product.findOne({
-      url: normalizedUrl,
-    });
+let product = await Product.findOne({
+  storeName: scrapedProduct.storeName,
+  productId,
+});
+    
 
     if (!product) {
       product = await Product.create({
         url: scrapedProduct.url,
+         productId,
         title: scrapedProduct.title,
         imageUrl: scrapedProduct.imageUrl,
         storeName: scrapedProduct.storeName,
@@ -112,6 +119,53 @@ export const trackProduct = async (req, res) => {
   }
 };
 
+export const updateTargetPrice = async (req, res) => {
+  try {
+    const { targetPrice } = req.body;
+    const { trackedProductId } = req.params;
+
+    if (
+      targetPrice === undefined ||
+      typeof targetPrice !== "number" ||
+      targetPrice <= 0
+    ) {
+      return res.status(400).json({
+        message: "Please provide a valid target price.",
+      });
+    }
+
+    const trackedProduct = await TrackedProduct.findOne({
+      _id: trackedProductId,
+      user: req.user._id,
+      isActive: true,
+    });
+
+    if (!trackedProduct) {
+      return res.status(404).json({
+        message: "Tracked product not found.",
+      });
+    }
+
+    trackedProduct.targetPrice = targetPrice;
+
+    // New target = new alert cycle
+    trackedProduct.alertSent = false;
+
+    await trackedProduct.save();
+
+    return res.status(200).json({
+      message: "Target price updated successfully.",
+      trackedProduct,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Failed to update target price.",
+    });
+  }
+};
+
 export const getTrackedProducts = async (req, res) => {
   try {
     const trackedProducts = await TrackedProduct.find({
@@ -119,7 +173,9 @@ export const getTrackedProducts = async (req, res) => {
     })
       .populate("product")
       .sort({ createdAt: -1 });
-
+    if(trackedProducts.length<0){
+      return res.status(404).json({message:"No product to track"})
+    }
     const productsWithHistory = await Promise.all(
       trackedProducts.map(async (trackedProduct) => {
         const priceHistory = await PriceHistory.find({
@@ -131,6 +187,7 @@ export const getTrackedProducts = async (req, res) => {
         return {
           trackingId: trackedProduct._id,
           product: trackedProduct.product,
+          targetPrice:trackedProduct.targetPrice,
           priceHistory,
         };
       }),

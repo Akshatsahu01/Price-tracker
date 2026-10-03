@@ -103,12 +103,14 @@ const scrapeAmazonProduct = async (url) => {
     // -----------------------------
 
     if (!title) {
+      console.log("Can't extract Title of the product ")
       throw new Error(
         "Unable to extract Amazon product title"
       );
     }
 
     if (currentPrice === null) {
+      console.log("CurrentPrice can't be null")
       throw new Error(
         `Unable to parse Amazon price: ${priceText}`
       );

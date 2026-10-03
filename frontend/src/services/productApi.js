@@ -43,6 +43,36 @@ export const trackProduct = async (trackToken, token,targetPrice) => {
   return data;
 };
 
+export const updateTargetPrice = async (
+  trackedProductId,
+  targetPrice,
+  token
+) => {
+  const response = await fetch(
+    `${API_BASE_URL}/products/${trackedProductId}/target-price`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        targetPrice: Number(targetPrice),
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Failed to update target price"
+    );
+  }
+
+  return data;
+};
+
 export const getTrackedProducts = async (token) => {
   const response = await fetch(`${API_BASE_URL}/products`, {
     method: "GET",
