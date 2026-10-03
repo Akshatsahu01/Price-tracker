@@ -10,7 +10,7 @@ import extractProductId from "../utils/extractProductId.js";
 
 export const trackProduct = async (req, res) => {
   try {
-    const { trackToken,targetPrice } = req.body;
+    const { trackToken, targetPrice } = req.body;
     if (!trackToken) {
       return res.status(400).json({
         success: false,
@@ -18,14 +18,14 @@ export const trackProduct = async (req, res) => {
       });
     }
     if (
-  targetPrice === undefined ||
-  typeof targetPrice !== "number" ||
-  targetPrice <= 0
-) {
-  return res.status(400).json({
-    message: "A valid target price is required."
-  });
-}
+      targetPrice === undefined ||
+      typeof targetPrice !== "number" ||
+      targetPrice <= 0
+    ) {
+      return res.status(400).json({
+        message: "A valid target price is required.",
+      });
+    }
 
     let decoded;
 
@@ -38,21 +38,20 @@ export const trackProduct = async (req, res) => {
       });
     }
     const scrapedProduct = decoded.product;
-     const productId = extractProductId(
-  scrapedProduct.url,
-  scrapedProduct.storeName
-);
+    const productId = extractProductId(
+      scrapedProduct.url,
+      scrapedProduct.storeName,
+    );
 
-let product = await Product.findOne({
-  storeName: scrapedProduct.storeName,
-  productId,
-});
-    
+    let product = await Product.findOne({
+      storeName: scrapedProduct.storeName,
+      productId,
+    });
 
     if (!product) {
       product = await Product.create({
         url: scrapedProduct.url,
-         productId,
+        productId,
         title: scrapedProduct.title,
         imageUrl: scrapedProduct.imageUrl,
         storeName: scrapedProduct.storeName,
@@ -77,7 +76,7 @@ let product = await Product.findOne({
     const trackedProduct = await TrackedProduct.create({
       user: req.user._id,
       product: product._id,
-      targetPrice:targetPrice
+      targetPrice: targetPrice,
     });
 
     const existingPriceHistory = await PriceHistory.findOne({
@@ -110,9 +109,8 @@ let product = await Product.findOne({
       });
     }
 
-    console.log(error.message)
-    return res.status(500).json(
-      {
+    console.log(error.message);
+    return res.status(500).json({
       success: false,
       message: "Unable to start tracking this product",
     });
@@ -166,15 +164,46 @@ export const updateTargetPrice = async (req, res) => {
   }
 };
 
+export const removeTrackedProduct = async (req, res) => {
+  try {
+    const { trackedProductId } = req.params;
+
+    const trackedProduct = await TrackedProduct.findOneAndDelete({
+      _id: trackedProductId,
+      user: req.user._id,
+    });
+
+    if (!trackedProduct) {
+      return res.status(404).json({
+        success: false,
+        message: "Tracked product not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Product removed from your tracking list.",
+    });
+  } catch (error) {
+    console.error("Remove tracked product error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to remove tracked product.",
+    });
+  }
+};
+
 export const getTrackedProducts = async (req, res) => {
   try {
     const trackedProducts = await TrackedProduct.find({
       user: req.user._id,
+      isActive: true,
     })
       .populate("product")
       .sort({ createdAt: -1 });
-    if(trackedProducts.length<0){
-      return res.status(404).json({message:"No product to track"})
+    if (trackedProducts.length < 0) {
+      return res.status(404).json({ message: "No product to track" });
     }
     const productsWithHistory = await Promise.all(
       trackedProducts.map(async (trackedProduct) => {
@@ -187,7 +216,7 @@ export const getTrackedProducts = async (req, res) => {
         return {
           trackingId: trackedProduct._id,
           product: trackedProduct.product,
-          targetPrice:trackedProduct.targetPrice,
+          targetPrice: trackedProduct.targetPrice,
           priceHistory,
         };
       }),
