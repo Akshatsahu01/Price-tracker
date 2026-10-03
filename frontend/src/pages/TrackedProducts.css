@@ -52,9 +52,25 @@
   text-transform: uppercase;
 }
 
-.history-count {
+.remove-tracked-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: #fff0f0;
+  color: #b42318;
+  font: inherit;
   font-size: 0.78rem;
-  color: #777;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-tracked-button:hover {
+  background: #ffe1e1;
+}
+
+.remove-tracked-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .tracked-product-summary {
@@ -441,4 +457,77 @@
   .save-target-button {
     flex: 1;
   }
+}
+
+.tracked-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 500px) {
+  .tracked-card-topline {
+    align-items: flex-start;
+  }
+
+  .tracked-card-actions {
+    gap: 6px;
+  }
+
+  .history-count {
+    display: none;
+  }
+
+  .remove-tracked-button {
+    padding: 7px 9px;
+    font-size: 0.75rem;
+  }
+}
+
+
+.remove-confirmation {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #f0d6d6;
+  border-radius: 12px;
+  background: #fff8f8;
+}
+
+.remove-confirmation p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.remove-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancel-remove-button,
+.confirm-remove-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-remove-button {
+  background: #eeeeee;
+  color: #333;
+}
+
+.confirm-remove-button {
+  background: #b42318;
+  color: white;
+}
+
+.cancel-remove-button:disabled,
+.confirm-remove-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }

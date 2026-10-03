@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { getTrackedProducts, updateTargetPrice } from "../services/productApi";
+import {
+  getTrackedProducts,
+  removeTrackedProduct,
+  updateTargetPrice,
+} from "../services/productApi";
 import { useAuth } from "../context/AuthContext";
 import PriceChart from "../components/PriceChart";
 
@@ -35,6 +39,10 @@ function TrackedProducts() {
   const [editingId, setEditingId] = useState(null);
   const [editTargetPrice, setEditTargetPrice] = useState(0);
   const [savingTarget, setSavingTarget] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+
+
 
   // Fetch tracked products
   useEffect(() => {
@@ -124,6 +132,38 @@ function TrackedProducts() {
     setError("");
   };
 
+const handleRemoveClick = (trackingId) => {
+  setConfirmRemoveId(trackingId);
+  setError("");
+};
+
+const handleRemoveProduct = async (item) => {
+  try {
+    setRemovingId(item.trackingId);
+    setError("");
+
+    const token = localStorage.getItem("token");
+
+    await removeTrackedProduct(
+      item.trackingId,
+      token
+    );
+
+    setProducts((currentProducts) =>
+      currentProducts.filter(
+        (currentItem) =>
+          currentItem.trackingId !== item.trackingId
+      )
+    );
+
+    setConfirmRemoveId(null);
+  } catch (error) {
+    setError(error.message);
+  } finally {
+    setRemovingId(null);
+  }
+};
+
   // Authentication is still loading.
   if (authLoading) {
     return <p>Loading...</p>;
@@ -190,7 +230,7 @@ function TrackedProducts() {
                 : 0;
 
             const currentPrice = Number(product.currentPrice);
-            const targetPrice = Number(item.targetPrice);
+         
 
             return (
               <article className="tracked-card" key={item.trackingId}>
@@ -198,10 +238,50 @@ function TrackedProducts() {
                 <div className="tracked-card-topline">
                   <span className="store-name">{product.storeName}</span>
 
-                  <span className="history-count">
-                    {history.length} records
-                  </span>
+                  <div className="tracked-card-actions">
+
+                    <button
+                      type="button"
+                      className="remove-tracked-button"
+                      onClick={() => handleRemoveClick(item.trackingId)}
+                      disabled={removingId === item.trackingId}
+                    >
+                      {removingId === item.trackingId
+                        ? "Untracking..."
+                        : "Untrack"}
+                    </button>
+                  </div>
                 </div>
+
+                {confirmRemoveId === item.trackingId && (
+  <div className="remove-confirmation">
+    <p>
+      Stop tracking this product?
+    </p>
+
+    <div className="remove-confirmation-actions">
+      <button
+        type="button"
+        className="cancel-remove-button"
+        onClick={() => setConfirmRemoveId(null)}
+        disabled={removingId === item.trackingId}
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        className="confirm-remove-button"
+        onClick={() => handleRemoveProduct(item)}
+        disabled={removingId === item.trackingId}
+      >
+        {removingId === item.trackingId
+          ? "Removing..."
+          : "Yes"}
+      </button>
+    </div>
+  </div>
+)}
 
                 {/* Product information */}
                 <div className="tracked-product-summary">

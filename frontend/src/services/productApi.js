@@ -73,6 +73,26 @@ export const updateTargetPrice = async (
   return data;
 };
 
+export const removeTrackedProduct = async (trackedProductId, token) => {
+  const response = await fetch(
+    `${API_BASE_URL}/products/${trackedProductId}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Unable to remove tracked product");
+  }
+
+  return data;
+};
+
 export const getTrackedProducts = async (token) => {
   const response = await fetch(`${API_BASE_URL}/products`, {
     method: "GET",
